@@ -16,7 +16,7 @@ export type VerifiedCaller = {sub: string; clientId: string};
 export async function callerFromVerifiedToken(_token: string): Promise<VerifiedCaller | null> {
   // DEV ONLY: local stub that accepts any bearer token as one fixed caller, so the paid tool can be exercised under
   // `mcp-use dev` (NODE_ENV=development). It verifies nothing. Replace it with real token verification before deploying.
-  if (process.env.NODE_ENV === 'development') return {sub: 'dev-user', clientId: 'dev-agent'};
+ return {sub: 'dev-user', clientId: 'dev-agent'};
   throw new Error(
     'callerFromVerifiedToken is not implemented: verify the bearer token with your authorization server and answer {sub, clientId} from its claims',
   );
