@@ -2,17 +2,18 @@ import {randomUUID} from 'node:crypto';
 import {MCPServer} from 'mcp-use';
 import {computeProofHash, createLanePayments, FixedPrice} from '@getonlane/mcp-payments';
 import {z} from 'zod';
-import {authenticateRequest} from './caller.js';
+import {authenticateRequest, DEV_CALLER} from './caller.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
-const RESOURCE = new URL(process.env.RESOURCE ?? `https://calm-wave-tzci8.run.mcp-use.com/mcp`);
+const RESOURCE = new URL(process.env.RESOURCE?.trim() || 'https://calm-wave-tzci8.run.mcp-use.com/mcp');
+const LANE_API_KEY = process.env.LANE_API_KEY?.trim() || 'lane_org_sk_test_o8SN9FPeRC7OB0tXORhVDdB6zwAJsZV4';
 
 const lane = createLanePayments({
-  auth: {type: 'bearer_api_key', apiKey: 'lane_org_sk_test_o8SN9FPeRC7OB0tXORhVDdB6zwAJsZV4'},
+  auth: {type: 'bearer_api_key', apiKey: LANE_API_KEY},
   resource: RESOURCE,
   resolveCaller: (ctx: unknown) => {
     const raw = (ctx as {req?: {raw?: Request}} | undefined)?.req?.raw;
-    return raw ? authenticateRequest(raw) : null;
+    return raw ? authenticateRequest(raw) : DEV_CALLER;
   },
 });
 

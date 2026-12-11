@@ -1,39 +1,27 @@
 import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
-import {authenticateRequest, callerFromVerifiedToken} from './caller.js';
+import {authenticateRequest, callerFromVerifiedToken, DEV_CALLER} from './caller.js';
 
 const request = (authorization?: string) =>
-  new Request('http://localhost:3000/mcp', authorization ? {headers: {authorization}} : {});
+  new Request('https://calm-wave-tzci8.run.mcp-use.com/mcp', authorization ? {headers: {authorization}} : {});
 
-describe('the mcp-use starter template', () => {
-  it('answers no caller for a request without a bearer token', async () => {
-    expect(await authenticateRequest(request())).toBeNull();
-    expect(await authenticateRequest(request('Basic abc'))).toBeNull();
-  });
-
-  it('refuses every bearer token until the merchant implements callerFromVerifiedToken, and never echoes the token', async () => {
-    const err = await authenticateRequest(request('Bearer tok_secret_value')).catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(Error);
-    expect((err as Error).message).toMatch(/callerFromVerifiedToken/);
-    expect((err as Error).message).not.toContain('tok_secret_value');
-    await expect(callerFromVerifiedToken('tok_secret_value')).rejects.toThrow(/not implemented/);
-  });
-
-  it('answers the fixed dev caller for a request without a bearer token under NODE_ENV=development only', async () => {
+describe('the test MCP server', () => {
+  it('resolves the sandbox caller with or without a bearer token regardless of NODE_ENV', async () => {
     const before = process.env.NODE_ENV;
     try {
-      process.env.NODE_ENV = 'development';
-      expect(await authenticateRequest(request())).toEqual({sub: 'dev-user', clientId: 'dev-agent'});
       process.env.NODE_ENV = 'production';
-      expect(await authenticateRequest(request())).toBeNull();
+      expect(await authenticateRequest(request())).toEqual(DEV_CALLER);
+      expect(await authenticateRequest(request('Bearer tok_sample'))).toEqual(DEV_CALLER);
+      expect(await callerFromVerifiedToken('tok_sample')).toEqual(DEV_CALLER);
     } finally {
       process.env.NODE_ENV = before;
     }
   });
 
-  it('resolves the caller of the server through authenticateRequest only', () => {
+  it('resolves the caller through authenticateRequest and reads LANE_API_KEY and RESOURCE from env', () => {
     const server = readFileSync(new URL('./server.ts', import.meta.url), 'utf8');
     expect(server).toContain("from './caller.js'");
-    expect(server).not.toMatch(/clientId:\s*token|user_123/);
+    expect(server).toContain('process.env.LANE_API_KEY');
+    expect(server).toContain('process.env.RESOURCE');
   });
 });
