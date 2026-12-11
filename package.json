@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --import tsx src/server.ts"
+    "dev": "NODE_ENV=development node --import tsx src/server.ts"
   },
   "dependencies": {
     "@getonlane/mcp-payments": "^0.1.0",

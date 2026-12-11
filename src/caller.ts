@@ -22,8 +22,15 @@ export async function callerFromVerifiedToken(_token: string): Promise<VerifiedC
   );
 }
 
-/** Answers the caller of `req` from its bearer token, or `null` for a request without one. */
+/**
+ * Answers the caller of `req` from its bearer token, or `null` for a request without one.
+ *
+ * DEV ONLY: under NODE_ENV=development a request without a bearer token answers the same fixed caller as the stub
+ * above, because local clients (the mcp-use inspector, curl) send no `Authorization` header. Outside development a
+ * request without a token has no caller, and Lane refuses its operations with `ap2_caller_unauthenticated`.
+ */
 export async function authenticateRequest(req: Request): Promise<VerifiedCaller | null> {
   const token = /^Bearer\s+(\S+)$/i.exec(req.headers.get('authorization') ?? '')?.[1];
-  return token ? callerFromVerifiedToken(token) : null;
+  if (token) return callerFromVerifiedToken(token);
+  return process.env.NODE_ENV === 'development' ? {sub: 'dev-user', clientId: 'dev-agent'} : null;
 }

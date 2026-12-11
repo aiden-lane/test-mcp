@@ -19,6 +19,18 @@ describe('the mcp-use starter template', () => {
     await expect(callerFromVerifiedToken('tok_secret_value')).rejects.toThrow(/not implemented/);
   });
 
+  it('answers the fixed dev caller for a request without a bearer token under NODE_ENV=development only', async () => {
+    const before = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = 'development';
+      expect(await authenticateRequest(request())).toEqual({sub: 'dev-user', clientId: 'dev-agent'});
+      process.env.NODE_ENV = 'production';
+      expect(await authenticateRequest(request())).toBeNull();
+    } finally {
+      process.env.NODE_ENV = before;
+    }
+  });
+
   it('resolves the caller of the server through authenticateRequest only', () => {
     const server = readFileSync(new URL('./server.ts', import.meta.url), 'utf8');
     expect(server).toContain("from './caller.js'");

@@ -5,7 +5,7 @@ import {z} from 'zod';
 import {authenticateRequest} from './caller.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
-const RESOURCE = new URL(process.env.RESOURCE ?? `http://localhost:${PORT}/mcp`);
+const RESOURCE = new URL(process.env.RESOURCE ?? `https://calm-wave-tzci8.run.mcp-use.com/mcp`);
 
 const lane = createLanePayments({
   auth: {type: 'bearer_api_key', apiKey: 'lane_org_sk_test_o8SN9FPeRC7OB0tXORhVDdB6zwAJsZV4'},
